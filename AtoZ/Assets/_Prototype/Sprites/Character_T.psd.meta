@@ -150,7 +150,7 @@ TextureImporter:
     nameFileIdTable:
       Character_A_0: 3912632708162106538
   mipmapLimitGroupName: 
-  pSDRemoveMatte: 0
+  pSDRemoveMatte: 1
   userData: 
   assetBundleName: 
   assetBundleVariant: 
