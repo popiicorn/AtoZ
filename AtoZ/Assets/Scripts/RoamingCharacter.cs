@@ -132,4 +132,7 @@ public class RoamingCharacter : MonoBehaviour
             }
         }
     }
+
+    // 外部からドラッグ中かどうかを安全に読み取るための窓口（プロパティ）
+    public bool IsDraggingProperty => isDragging;
 }
