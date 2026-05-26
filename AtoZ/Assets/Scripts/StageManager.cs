@@ -7,6 +7,9 @@ public class StageManager : MonoBehaviour
     public BoxCollider2D seatA;
     public BoxCollider2D seatT;
 
+    [Header("クリア時に出現させるネコ")]
+    public GameObject catObject; // ←★ ここにネコを入れる枠を作りました！
+
     [Header("判定の有効距離（どれだけ近づいたら吸い付くか）")]
     public float snapDistance = 0.8f;
 
@@ -38,6 +41,15 @@ public class StageManager : MonoBehaviour
         {
             isCleared = true;
             Debug.Log("✨✨ SUCCESS! C・A・T が完成しました！ ✨✨");
+
+            // ▼▼▼ ここで隠していたネコを出現させる！ ▼▼▼
+            if (catObject != null)
+            {
+                // SetActive(true) でチェックボックスをONにする
+                catObject.SetActive(true);
+                Debug.Log("🐈 ネコが出現しました！");
+            }
+            // ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
         }
     }
 
@@ -48,34 +60,25 @@ public class StageManager : MonoBehaviour
     {
         if (character == null || seat == null) return false;
 
-        // キャラクターのスクリプトを取得
         RoamingCharacter roamingScript = character.GetComponent<RoamingCharacter>();
 
-        // 【重要】プレイヤーが今まさにドラッグ中の場合は、吸い付け判定をスキップする
-        // （※以前上書きしたRoamingCharacterに「isDragging」という変数があるため、それを外部から参照できるように後述の修正をします）
         if (roamingScript != null && roamingScript.IsDraggingProperty)
         {
             return false;
         }
 
-        // 席と文字の現在の距離を計算
         float distance = Vector2.Distance(character.transform.position, seat.transform.position);
 
-        // もし設定された距離より近ければ、カチッと吸い付ける
         if (distance < snapDistance)
         {
-            // 位置を席のぴったり真ん中に固定
             character.transform.position = new Vector3(seat.transform.position.x, seat.transform.position.y, character.transform.position.z);
 
-            // トコトコ歩くスクリプトをOFFにして、その場に大人しくさせる
             if (roamingScript != null && roamingScript.enabled)
             {
                 roamingScript.enabled = false;
-                // 角度とサイズをお行儀よく戻す
                 character.transform.localRotation = Quaternion.identity;
-                Debug.Log($"{character.name} が席にセットされました！");
             }
-            return true; // 正解！
+            return true;
         }
 
         return false;
