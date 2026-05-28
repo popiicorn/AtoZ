@@ -151,8 +151,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82eae0c7c3932b9458e939d80f8b0689, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseMoveSpeed: 2
+  baseMoveSpeed: 1
+  roamCenter: {x: 0.1, y: -2.4}
   roamRangeX: 5
+  roamRangeY: 2
   dragScaleMultiplier: 1.2
   dragRotationAngle: 15
 --- !u!212 &167913880
@@ -297,7 +299,7 @@ Rigidbody2D:
   m_Interpolate: 0
   m_SleepingMode: 1
   m_CollisionDetection: 0
-  m_Constraints: 0
+  m_Constraints: 4
 --- !u!1 &192565527
 GameObject:
   m_ObjectHideFlags: 0
@@ -994,8 +996,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82eae0c7c3932b9458e939d80f8b0689, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseMoveSpeed: 2
+  baseMoveSpeed: 1
+  roamCenter: {x: 0.1, y: -2.4}
   roamRangeX: 5
+  roamRangeY: 2
   dragScaleMultiplier: 1.2
   dragRotationAngle: 15
 --- !u!212 &1687280523
@@ -1062,7 +1066,7 @@ Transform:
   m_GameObject: {fileID: 1687280521}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2, y: -1.9, z: 0}
+  m_LocalPosition: {x: 2, y: -0.34, z: 0}
   m_LocalScale: {x: 0.3, y: 0.3, z: 0.3}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -1140,7 +1144,7 @@ Rigidbody2D:
   m_Interpolate: 0
   m_SleepingMode: 1
   m_CollisionDetection: 0
-  m_Constraints: 0
+  m_Constraints: 4
 --- !u!1 &1717823731
 GameObject:
   m_ObjectHideFlags: 0
@@ -1395,8 +1399,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82eae0c7c3932b9458e939d80f8b0689, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseMoveSpeed: 2
+  baseMoveSpeed: 1
+  roamCenter: {x: 0.1, y: -2.4}
   roamRangeX: 5
+  roamRangeY: 2
   dragScaleMultiplier: 1.2
   dragRotationAngle: 15
 --- !u!212 &2098985146
@@ -1541,7 +1547,7 @@ Rigidbody2D:
   m_Interpolate: 0
   m_SleepingMode: 1
   m_CollisionDetection: 0
-  m_Constraints: 0
+  m_Constraints: 4
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -5,22 +5,25 @@ public class RoamingCharacter : MonoBehaviour
 {
     [Header("ベースとなる走るスピード")]
     public float baseMoveSpeed = 2.0f;
-    [Header("動き回るエリアの横幅（中心からの距離）")]
-    public float roamRangeX = 5.0f;
+
+    [Header("動き回るエリアの設定")]
+    public Vector2 roamCenter = Vector2.zero; // ★追加：制限エリアの中心位置（X, Y）
+    public float roamRangeX = 5.0f; // 中心から左右にどこまで行けるか
+    public float roamRangeY = 3.0f; // 中心から上下にどこまで行けるか
 
     [Header("つかんだ時の演出設定")]
-    public float dragScaleMultiplier = 1.2f; // つかんだ時何倍の大きさにするか
-    public float dragRotationAngle = 15f;    // つかんだ時どれくらい傾けるか
+    public float dragScaleMultiplier = 1.2f;
+    public float dragRotationAngle = 15f;
 
     private float currentMoveSpeed;
     private bool isResting = false;
-    private int moveDirection = 1;
+
+    private Vector2 moveDirection2D;
 
     private bool isDragging = false;
     private Vector3 offset;
     private Camera mainCamera;
 
-    // 元のサイズと角度を記憶しておく変数
     private Vector3 originalScale;
     private Quaternion originalRotation;
 
@@ -29,9 +32,10 @@ public class RoamingCharacter : MonoBehaviour
         mainCamera = Camera.main;
         currentMoveSpeed = baseMoveSpeed * Random.Range(0.7f, 1.3f);
 
-        // 最初期状態のサイズと角度をしっかりキープしておく
         originalScale = transform.localScale;
         originalRotation = transform.localRotation;
+
+        PickRandomDirection();
 
         StartCoroutine(RestDecisionLoop());
     }
@@ -50,33 +54,53 @@ public class RoamingCharacter : MonoBehaviour
 
     private void RoamAround()
     {
-        transform.Translate(Vector3.right * moveDirection * currentMoveSpeed * Time.deltaTime);
+        transform.Translate(moveDirection2D * currentMoveSpeed * Time.deltaTime);
 
-        if (transform.position.x > roamRangeX && moveDirection > 0)
+        bool bounced = false;
+
+        // 中心位置からのズレを計算
+        float deltaX = transform.position.x - roamCenter.x;
+        float deltaY = transform.position.y - roamCenter.y;
+
+        // ★横の壁（X軸）にぶつかったら跳ね返る
+        if (Mathf.Abs(deltaX) > roamRangeX)
         {
-            ChangeDirection(-1);
+            moveDirection2D.x *= -1;
+            transform.position = new Vector3(roamCenter.x + Mathf.Sign(deltaX) * roamRangeX, transform.position.y, transform.position.z);
+            bounced = true;
         }
-        else if (transform.position.x < -roamRangeX && moveDirection < 0)
+        // ★縦の壁（Y軸）にぶつかったら跳ね返る
+        if (Mathf.Abs(deltaY) > roamRangeY)
         {
-            ChangeDirection(1);
+            moveDirection2D.y *= -1;
+            transform.position = new Vector3(transform.position.x, roamCenter.y + Mathf.Sign(deltaY) * roamRangeY, transform.position.z);
+            bounced = true;
+        }
+
+        if (bounced)
+        {
+            UpdateFacingDirection();
         }
     }
 
-    private void ChangeDirection(int direction)
+    private void PickRandomDirection()
     {
-        moveDirection = direction;
+        float randomAngle = Random.Range(0f, 360f) * Mathf.Deg2Rad;
+        moveDirection2D = new Vector2(Mathf.Cos(randomAngle), Mathf.Sin(randomAngle)).normalized;
+        UpdateFacingDirection();
+    }
 
-        // 向きを変える時は、記憶している元のスケールのX成分をいじる
-        originalScale.x = Mathf.Abs(originalScale.x) * moveDirection;
+    private void UpdateFacingDirection()
+    {
+        float facingX = moveDirection2D.x >= 0 ? 1f : -1f;
+        originalScale.x = Mathf.Abs(originalScale.x) * facingX;
 
-        // ドラッグ中でなければ即座に反映
         if (!isDragging)
         {
             transform.localScale = originalScale;
         }
     }
 
-    // --- つかんだ瞬間の処理 ---
     void OnMouseDown()
     {
         isDragging = true;
@@ -84,9 +108,9 @@ public class RoamingCharacter : MonoBehaviour
         Vector3 mousePos = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         offset = transform.position - new Vector3(mousePos.x, mousePos.y, transform.position.z);
 
-        // 【演出】ちょっと大きくして、すこし傾ける！
+        float facingX = moveDirection2D.x >= 0 ? 1f : -1f;
         transform.localScale = originalScale * dragScaleMultiplier;
-        transform.localRotation = Quaternion.Euler(0, 0, dragRotationAngle * -moveDirection);
+        transform.localRotation = Quaternion.Euler(0, 0, dragRotationAngle * -facingX);
 
         Debug.Log(gameObject.name + " をつかんだ！");
     }
@@ -98,15 +122,11 @@ public class RoamingCharacter : MonoBehaviour
         transform.position = targetPos;
     }
 
-    // --- はなした瞬間の処理 ---
     void OnMouseUp()
     {
         isDragging = false;
-
-        // 【演出】サイズと角度を元通りにお行儀よく戻す！
         transform.localScale = originalScale;
         transform.localRotation = originalRotation;
-
         Debug.Log(gameObject.name + " をはなした。");
     }
 
@@ -122,6 +142,7 @@ public class RoamingCharacter : MonoBehaviour
             if (isResting)
             {
                 isResting = false;
+                PickRandomDirection();
             }
             else
             {
@@ -133,6 +154,35 @@ public class RoamingCharacter : MonoBehaviour
         }
     }
 
-    // 外部からドラッグ中かどうかを安全に読み取るための窓口（プロパティ）
     public bool IsDraggingProperty => isDragging;
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (isDragging || !enabled) return;
+
+        if (collision.gameObject.GetComponent<RoamingCharacter>() != null)
+        {
+            moveDirection2D *= -1;
+            UpdateFacingDirection();
+            isResting = false;
+        }
+    }
+
+    // ========================================================
+    // ★ 追加：シーンビューで行動範囲を視覚的に確認する機能
+    // ========================================================
+    private void OnDrawGizmosSelected()
+    {
+        // 線の色を分かりやすい緑色に設定（半透明なども可能）
+        Gizmos.color = Color.green;
+
+        // 中心位置（X, Y）を設定
+        Vector3 center = new Vector3(roamCenter.x, roamCenter.y, 0f);
+
+        // roamRangeは「中心からの距離（半径）」なので、実際の枠のサイズ（直径）は2倍にする
+        Vector3 size = new Vector3(roamRangeX * 2f, roamRangeY * 2f, 0f);
+
+        // シーンビューにだけ四角い枠線を描画する
+        Gizmos.DrawWireCube(center, size);
+    }
 }
